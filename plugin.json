@@ -1,0 +1,104 @@
+{
+    "name": "QR Login",
+    "version": "1.0.0",
+    "description": "Sign in on a computer by scanning a QR code with a phone that is already signed in.",
+    "license": "Apache-2.0",
+    "author": [
+        "Yunyun (Wang Yaoze)"
+    ],
+    "homepage": "https://nomenid.org/w/plugin-qr-login",
+    "requires": {
+        "Nomen": ">=1.17.0"
+    },
+    "autoload": {
+        "Nomen\\Plugin\\QrLogin\\": "src/"
+    },
+    "boot": [
+        "Nomen\\Plugin\\QrLogin\\Plugin",
+        "boot"
+    ],
+    "hooks": {
+        "login.methods": [
+            "Nomen\\Plugin\\QrLogin\\Plugin",
+            "loginMethod"
+        ]
+    },
+    "settings": {
+        "ttl": {
+            "type": "int",
+            "default": 120,
+            "min": 60,
+            "max": 600,
+            "label": "QR code lifetime (seconds)"
+        },
+        "poll_interval": {
+            "type": "int",
+            "default": 2,
+            "min": 1,
+            "max": 10,
+            "label": "How often the login page checks for approval (seconds)"
+        },
+        "mode": {
+            "type": "enum",
+            "options": [
+                "login",
+                "link"
+            ],
+            "default": "login",
+            "label": "Scan mode"
+        },
+        "extra_hosts": {
+            "type": "string",
+            "default": "",
+            "label": "Extra hosts the scanner may open (comma separated)"
+        }
+    },
+    "assets": {
+        "styles": {
+            "qr-login.css": {}
+        },
+        "scripts": {
+            "qr-code.js": {
+                "when": [
+                    "/qr-login/start*"
+                ]
+            },
+            "entry.js": {
+                "deps": [
+                    "qr-code.js"
+                ],
+                "when": [
+                    "/qr-login/start*"
+                ]
+            },
+            "confirm.js": {
+                "when": [
+                    "/qr-login/confirm*"
+                ]
+            },
+            "jsqr.js": {
+                "when": [
+                    "/qr-login/scan*"
+                ]
+            },
+            "scan.js": {
+                "deps": [
+                    "jsqr.js"
+                ],
+                "when": [
+                    "/qr-login/scan*"
+                ]
+            }
+        }
+    },
+    "schedule": {
+        "prune": {
+            "every": 600,
+            "label": "Remove expired QR login requests",
+            "handler": [
+                "Nomen\\Plugin\\QrLogin\\Controller",
+                "prune"
+            ]
+        }
+    }
+}

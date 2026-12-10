@@ -1,0 +1,21 @@
+CREATE TABLE `qr_login_requests` (
+  `id` int unsigned NOT NULL AUTO_INCREMENT,
+  `token_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `session_hash` char(64) CHARACTER SET ascii COLLATE ascii_bin NOT NULL,
+  `state` varchar(16) NOT NULL DEFAULT 'pending',
+  `user_id` int unsigned NULL,
+  `temporary` tinyint(1) NOT NULL DEFAULT 0,
+  `redirect_to` varchar(2048) NOT NULL DEFAULT '/dashboard',
+  `ip` varchar(45) NULL,
+  `device` varchar(120) NULL,
+  `location` varchar(120) NULL,
+  `created_at` datetime NOT NULL,
+  `expires_at` datetime NOT NULL,
+  `scanned_at` datetime NULL,
+  `decided_at` datetime NULL,
+  `consumed_at` datetime NULL,
+  PRIMARY KEY (`id`),
+  UNIQUE KEY `uk_qr_login_token` (`token_hash`),
+  KEY `idx_qr_login_expires` (`expires_at`),
+  KEY `idx_qr_login_ip` (`ip`, `created_at`)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
