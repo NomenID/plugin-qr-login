@@ -1,6 +1,6 @@
 {
     "name": "QR Login",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "description": "Sign in on a computer by scanning a QR code with a phone that is already signed in.",
     "license": "Apache-2.0",
     "author": [
