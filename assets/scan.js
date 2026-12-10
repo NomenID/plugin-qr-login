@@ -52,7 +52,7 @@
   var lastHintAt = 0;
   var lastHintText = '';
 
-  function t(key, fallback) {
+  function tr(key, fallback) {
     return strings[key] || fallback;
   }
 
@@ -115,7 +115,7 @@
     setStarting(true);
 
     if (!navigator.mediaDevices || typeof navigator.mediaDevices.getUserMedia !== 'function') {
-      showError(t('cameraError', "Couldn't start the camera."), t('cameraUnsupported', 'This browser does not support camera access.'));
+      showError(tr('cameraError', "Couldn't start the camera."), tr('cameraUnsupported', 'This browser does not support camera access.'));
       return;
     }
 
@@ -150,15 +150,15 @@
     setStarting(false);
 
     if (name === 'NotAllowedError' || name === 'SecurityError') {
-      showError(t('cameraDenied', 'Camera access is blocked. Allow it in your browser settings.'), '');
+      showError(tr('cameraDenied', 'Camera access is blocked. Allow it in your browser settings.'), '');
       return;
     }
     if (name === 'NotFoundError' || name === 'DevicesNotFoundError') {
-      showError(t('noCamera', 'No camera found.'), '');
+      showError(tr('noCamera', 'No camera found.'), '');
       return;
     }
     if (name === 'NotReadableError' || name === 'TrackStartError') {
-      showError(t('cameraBusy', 'The camera is busy in another app.'), '');
+      showError(tr('cameraBusy', 'The camera is busy in another app.'), '');
       return;
     }
     if (name === 'OverconstrainedError') {
@@ -176,7 +176,7 @@
       return;
     }
 
-    showError(t('cameraError', "Couldn't start the camera."), '');
+    showError(tr('cameraError', "Couldn't start the camera."), '');
   }
 
   function setupDetector() {
@@ -203,7 +203,7 @@
     if (capabilities && capabilities.torch) {
       torchBtn.hidden = false;
       torchBtn.classList.remove('is-on');
-      torchBtn.setAttribute('aria-label', t('torchOn', 'Turn on the flashlight'));
+      torchBtn.setAttribute('aria-label', tr('torchOn', 'Turn on the flashlight'));
     } else {
       torchBtn.hidden = true;
     }
@@ -305,25 +305,25 @@
 
     var parsed = normalize(text);
     if (!parsed) {
-      flash(t('notLogin', "This isn't a sign-in QR code"));
+      flash(tr('notLogin', "This isn't a sign-in QR code"));
       return;
     }
 
     var host = parsed.hostname.toLowerCase();
     if (allowedHosts.indexOf(host) === -1) {
-      flash(t('otherSite', 'This QR code belongs to another site'));
+      flash(tr('otherSite', 'This QR code belongs to another site'));
       return;
     }
 
     var isConfirmPath = parsed.pathname === confirmPath
       || parsed.pathname === '/special/qr-login/confirm';
     if (mode === 'login' && !isConfirmPath) {
-      flash(t('notLogin', "This isn't a sign-in QR code"));
+      flash(tr('notLogin', "This isn't a sign-in QR code"));
       return;
     }
 
     if (mode !== 'login' && parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-      flash(t('notLogin', "This isn't a sign-in QR code"));
+      flash(tr('notLogin', "This isn't a sign-in QR code"));
       return;
     }
 
@@ -347,14 +347,14 @@
     if (!file) return;
     hideError();
     setStarting(true);
-    flash(t('readingPhoto', 'Reading the photo…'));
+    flash(tr('readingPhoto', 'Reading the photo…'));
 
     var finish = function (text) {
       setStarting(false);
       if (text) {
         handle(text);
       } else {
-        flash(t('photoError', "Couldn't read a QR code from that photo."));
+        flash(tr('photoError', "Couldn't read a QR code from that photo."));
         if (!stream) setStarting(false);
       }
     };
@@ -433,7 +433,7 @@
     var next = !torchBtn.classList.contains('is-on');
     track.applyConstraints({ advanced: [{ torch: next }] }).then(function () {
       torchBtn.classList.toggle('is-on', next);
-      torchBtn.setAttribute('aria-label', next ? t('torchOff', 'Turn off the flashlight') : t('torchOn', 'Turn on the flashlight'));
+      torchBtn.setAttribute('aria-label', next ? tr('torchOff', 'Turn off the flashlight') : tr('torchOn', 'Turn on the flashlight'));
     }).catch(function () {
       // 有些机型只在录视频时支持手电筒，失败就保持原状
     });

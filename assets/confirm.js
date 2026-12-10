@@ -17,7 +17,7 @@
     strings = {};
   }
 
-  function t(key, fallback) {
+  function tr(key, fallback) {
     return strings[key] || fallback;
   }
 
@@ -26,11 +26,11 @@
     if (!ts) return;
     var diff = Math.max(0, Math.floor(Date.now() / 1000) - ts);
     if (diff < 10) {
-      el.textContent = t('justNow', 'Just now');
+      el.textContent = tr('justNow', 'Just now');
       return;
     }
     if (diff < 60) {
-      el.textContent = t('secondsAgo', '{:n} seconds ago').replace('{:n}', diff);
+      el.textContent = tr('secondsAgo', '{:n} seconds ago').replace('{:n}', diff);
       return;
     }
     try {
@@ -39,7 +39,7 @@
         minute: '2-digit'
       }).format(new Date(ts * 1000));
     } catch (error) {
-      el.textContent = t('justNow', 'Just now');
+      el.textContent = tr('justNow', 'Just now');
     }
   });
 
@@ -109,8 +109,8 @@
             return;
           }
           throw new Error(data.message || (deny
-            ? t('denyError', "Couldn't cancel the sign-in. Try again.")
-            : t('approveError', "Couldn't confirm the sign-in. Try again.")));
+            ? tr('denyError', "Couldn't cancel the sign-in. Try again.")
+            : tr('approveError', "Couldn't confirm the sign-in. Try again.")));
         }
 
         var url = window.location.pathname + '?t=' + encodeURIComponent(token)
@@ -120,8 +120,8 @@
       .catch(function (err) {
         setBusy(false);
         showError(err && err.message ? err.message : (deny
-          ? t('denyError', "Couldn't cancel the sign-in. Try again.")
-          : t('approveError', "Couldn't confirm the sign-in. Try again.")));
+          ? tr('denyError', "Couldn't cancel the sign-in. Try again.")
+          : tr('approveError', "Couldn't confirm the sign-in. Try again.")));
       });
   });
 })();
