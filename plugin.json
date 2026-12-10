@@ -8,7 +8,7 @@
     ],
     "homepage": "https://nomenid.org/w/plugin-qr-login",
     "requires": {
-        "Nomen": ">=1.17.0"
+        "Nomen": ">=1.17.1"
     },
     "autoload": {
         "Nomen\\Plugin\\QrLogin\\": "src/"
