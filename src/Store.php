@@ -112,10 +112,11 @@ final class Store
 
     public static function approve(string $token, int $userId, bool $temporary): bool
     {
+        // 原生 prepare 下同一个命名参数不能复用（HY093），到期判断单独用 :alive
         $stmt = Database::getInstance()->prepare(
             'UPDATE ' . self::TABLE . '
              SET state = :state, user_id = :user, temporary = :temporary, decided_at = :now
-             WHERE token_hash = :token AND state = :pending AND expires_at > :now'
+             WHERE token_hash = :token AND state = :pending AND expires_at > :alive'
         );
         $stmt->execute([
             ':state' => 'approved',
@@ -124,6 +125,7 @@ final class Store
             ':now' => gmdate('Y-m-d H:i:s'),
             ':token' => self::tokenHash($token),
             ':pending' => 'pending',
+            ':alive' => gmdate('Y-m-d H:i:s'),
         ]);
 
         return $stmt->rowCount() === 1;
@@ -149,11 +151,12 @@ final class Store
 
     public static function consume(string $token, string $sessionHash): bool
     {
+        // 同上：:now 只用在 consumed_at，过期判断用 :alive
         $stmt = Database::getInstance()->prepare(
             'UPDATE ' . self::TABLE . '
              SET state = :state, consumed_at = :now
              WHERE token_hash = :token AND session_hash = :session
-               AND state = :approved AND expires_at > :now'
+               AND state = :approved AND expires_at > :alive'
         );
         $stmt->execute([
             ':state' => 'consumed',
@@ -161,6 +164,7 @@ final class Store
             ':token' => self::tokenHash($token),
             ':session' => $sessionHash,
             ':approved' => 'approved',
+            ':alive' => gmdate('Y-m-d H:i:s'),
         ]);
 
         return $stmt->rowCount() === 1;
