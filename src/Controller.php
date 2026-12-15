@@ -64,6 +64,16 @@ final class Controller
     {
         header('Cache-Control: no-store, private');
 
+        $retry = self::statusRateLimit();
+        if ($retry !== null) {
+            header('Retry-After: ' . $retry);
+            Response::json([
+                'ok' => false,
+                'state' => 'rate',
+                'retry_after' => $retry,
+            ], 429);
+        }
+
         $token = (string)($_POST['token'] ?? '');
         if (!preg_match('/^[A-Za-z0-9_-]{40,64}$/', $token)) {
             Response::json(['ok' => false, 'state' => 'invalid'], 400);
@@ -395,6 +405,24 @@ final class Controller
         }
 
         return str_contains(strtolower((string)($_SERVER['HTTP_ACCEPT'] ?? '')), 'application/json');
+    }
+
+    /** 状态查询按 IP 限流：每秒和每分钟两道滑动窗口，超限返回需要等待的秒数。 */
+    private static function statusRateLimit(): ?int
+    {
+        $key = 'qr-login-status:' . self::ip();
+
+        $perSecond = RateLimiter::check($key . ':second', Plugin::statusRatePerSecond(), 1);
+        if (empty($perSecond['allowed'])) {
+            return max(1, (int)($perSecond['retry_after'] ?? 1));
+        }
+
+        $perMinute = RateLimiter::check($key . ':minute', Plugin::statusRatePerMinute(), 60);
+        if (empty($perMinute['allowed'])) {
+            return max(1, (int)($perMinute['retry_after'] ?? 60));
+        }
+
+        return null;
     }
 
     private static function ip(): string

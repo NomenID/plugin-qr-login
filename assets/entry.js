@@ -26,6 +26,12 @@
     }
   }
 
+  function normalizePoll(value) {
+    var ms = parseInt(value, 10);
+    if (!Number.isFinite(ms) || ms < 10) return 500;
+    return Math.min(10000, ms);
+  }
+
   function svgIcon(paths, size) {
     var ns = 'http://www.w3.org/2000/svg';
     var svg = document.createElementNS(ns, 'svg');
@@ -64,7 +70,7 @@
     var token = '';
     var pollTimer = null;
     var expiresAt = 0;
-    var pollMs = 2000;
+    var pollMs = 500;
     var csrf = container.getAttribute('data-csrf') || props.csrf || '';
     var redirectTo = container.getAttribute('data-redirect') || props.redirectTo || '/dashboard';
 
@@ -208,7 +214,7 @@
           return;
         }
         token = data.token;
-        pollMs = Math.max(1000, (data.poll || 2) * 1000);
+        pollMs = normalizePoll(data.poll);
         expiresAt = Date.now() + (data.expires_in || 120) * 1000;
         renderQr(data.url);
         setStatus(strings.waiting || 'Waiting for confirmation…', true);
@@ -249,6 +255,12 @@
           body: body.toString()
         });
         var data = await response.json();
+
+        if (response.status === 429 || data.state === 'rate') {
+          var retryMs = Number(data.retry_after);
+          schedule(Math.max(pollMs, Number.isFinite(retryMs) && retryMs > 0 ? retryMs * 1000 : 1000));
+          return;
+        }
 
         if (data.success) {
           setStatus(strings.confirmed || 'Confirmed. Signing you in…', false);

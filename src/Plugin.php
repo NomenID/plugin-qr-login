@@ -86,11 +86,36 @@ final class Plugin
         return max(60, min(600, $ttl));
     }
 
+    public const POLL_DEFAULT_MS = 500;
+    public const POLL_MIN_MS = 10;
+    public const POLL_MAX_MS = 10000;
+
+    /**
+     * 电脑端检查确认状态的间隔（毫秒）。
+     * 小于 10 的值直接忽略（老版本按秒配置的 1–10 会落到这里），回到默认值。
+     */
     public static function pollInterval(): int
     {
-        $poll = (int)PluginSettings::get(self::SLUG, 'poll_interval', 2);
+        $poll = (int)PluginSettings::get(self::SLUG, 'poll_interval', self::POLL_DEFAULT_MS);
+        if ($poll < self::POLL_MIN_MS) {
+            return self::POLL_DEFAULT_MS;
+        }
 
-        return max(1, min(10, $poll));
+        return min(self::POLL_MAX_MS, $poll);
+    }
+
+    public static function statusRatePerSecond(): int
+    {
+        $limit = (int)PluginSettings::get(self::SLUG, 'status_rate_per_second', 5);
+
+        return max(1, min(1000, $limit));
+    }
+
+    public static function statusRatePerMinute(): int
+    {
+        $limit = (int)PluginSettings::get(self::SLUG, 'status_rate_per_minute', 200);
+
+        return max(1, min(60000, $limit));
     }
 
     public static function mode(): string

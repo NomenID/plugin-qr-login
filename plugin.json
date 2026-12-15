@@ -1,6 +1,6 @@
 {
     "name": "QR Login",
-    "version": "1.0.1",
+    "version": "1.0.2",
     "description": "Sign in on a computer by scanning a QR code with a phone that is already signed in.",
     "license": "Apache-2.0",
     "author": [
@@ -33,10 +33,24 @@
         },
         "poll_interval": {
             "type": "int",
-            "default": 2,
+            "default": 500,
+            "min": 10,
+            "max": 10000,
+            "label": "How often the login page checks for approval (milliseconds)"
+        },
+        "status_rate_per_second": {
+            "type": "int",
+            "default": 5,
             "min": 1,
-            "max": 10,
-            "label": "How often the login page checks for approval (seconds)"
+            "max": 1000,
+            "label": "Status queries allowed per second"
+        },
+        "status_rate_per_minute": {
+            "type": "int",
+            "default": 200,
+            "min": 1,
+            "max": 60000,
+            "label": "Status queries allowed per minute"
         },
         "mode": {
             "type": "enum",
@@ -51,6 +65,26 @@
             "type": "string",
             "default": "",
             "label": "Extra hosts the scanner may open (comma separated)"
+        }
+    },
+    "mounts": {
+        "start": {
+            "path": "/qr-login/start",
+            "title": "QR code sign-in",
+            "description": "Sign in on a computer by scanning a QR code with a phone that is already signed in.",
+            "access": "public"
+        },
+        "scan": {
+            "path": "/qr-login/scan",
+            "title": "Scan a QR code",
+            "description": "Scan the QR code shown on the computer to approve a sign-in.",
+            "access": "auth"
+        },
+        "confirm": {
+            "path": "/qr-login/confirm",
+            "title": "Confirm sign-in",
+            "description": "Confirm or cancel a scanned sign-in request.",
+            "access": "auth"
         }
     },
     "assets": {

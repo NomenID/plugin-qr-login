@@ -36,18 +36,21 @@ php bin/nomen plugins enable qr-login
 | 键 | 默认 | 说明 |
 | --- | --- | --- |
 | `ttl` | `120` | 二维码有效期，60–600 秒 |
-| `poll_interval` | `2` | 电脑端检查确认状态的间隔，1–10 秒 |
+| `poll_interval` | `500` | 电脑端检查确认状态的间隔，10–10000 毫秒；小于 10 的值直接忽略并回到默认值 |
+| `status_rate_per_second` | `5` | `/qr-login/status` 每个 IP 每秒最多查询次数，1–1000 |
+| `status_rate_per_minute` | `200` | `/qr-login/status` 每个 IP 每分钟最多查询次数，1–60000 |
 | `mode` | `login` | `login` 只认登录确认地址；`link` 允许打开本站及额外域名下的链接 |
 | `extra_hosts` | 空 | `link` 模式下允许打开的额外域名，逗号分隔 |
 
 设置值在「接入点」或插件设置页里改，存 `config/plugins/qr-login.settings.json`。
+`/special/version` 的「插件挂载点」里会列出 `/qr-login/start`、`/qr-login/scan`、`/qr-login/confirm` 三个入口。
 
 ## 安全口径
 
 - 数据库只存 token 的 SHA-256；明文 token 只在创建它的浏览器和二维码里出现。
 - token 绑定创建它的浏览器会话，换一个会话拿同一个 token 查不到状态。
 - 一次性消费；确认后由电脑端原子地取走，重复请求拿不到第二次。
-- 默认 120 秒过期；创建按 IP 限流，确认按账号限流。
+- 默认 120 秒过期；创建和状态查询按 IP 限流，确认按账号限流。
 - 确认页显示请求设备、时间和当前账号；不是自己发起的登录可以直接取消。
 
 ## 扩展点
