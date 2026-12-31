@@ -15,6 +15,7 @@
  * @var string $username
  * @var string $requester
  * @var string $device
+ * @var string $ip
  * @var string $location
  * @var int    $created_ts
  * @var bool   $temporary
@@ -62,6 +63,9 @@ $jsonFlags = JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APO
                 <strong><?= htmlspecialchars($device) ?></strong>
                 <span>
                     <span data-qr-time data-ts="<?= (int)$created_ts ?>"><?= t('Just now') ?></span>
+                    <?php if ($ip !== ''): ?>
+                        · <?= htmlspecialchars($ip) ?>
+                    <?php endif; ?>
                     <?php if ($location !== ''): ?>
                         · <?= htmlspecialchars($location) ?>
                     <?php endif; ?>

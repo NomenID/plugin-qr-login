@@ -273,6 +273,12 @@
           return;
         }
 
+        if (data.state === '2fa') {
+          stopPolling();
+          window.location.href = data.redirect || '/2fa/verify';
+          return;
+        }
+
         if (data.state === 'denied') {
           stopPolling();
           token = '';

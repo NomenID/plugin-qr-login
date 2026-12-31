@@ -98,7 +98,8 @@ final class Controller
             }
 
             $stmt = Database::getInstance()->prepare(
-                'SELECT id, username, role, email_verified, locale, skin FROM users WHERE id = :id LIMIT 1'
+                'SELECT id, username, role, email_verified, two_factor_policy, two_factor_disabled, locale, skin
+                   FROM users WHERE id = :id LIMIT 1'
             );
             $stmt->execute([':id' => (int)$row['user_id']]);
             $user = $stmt->fetch();
@@ -107,6 +108,22 @@ final class Controller
             }
 
             Hooks::run('qrlogin.login', [$user, (bool)$row['temporary']]);
+
+            Session::regenerate();
+            if (AuthController::beginSecondFactorIfNeeded(
+                $user,
+                'qrlogin',
+                (string)$row['redirect_to'],
+                (bool)$row['temporary']
+            )) {
+                Response::json([
+                    'ok' => true,
+                    'success' => false,
+                    'state' => '2fa',
+                    'redirect' => '/2fa/verify',
+                ]);
+                return;
+            }
 
             AuthController::finishLogin(
                 $user,
@@ -262,6 +279,7 @@ final class Controller
 
         $createdTs = $row ? (strtotime((string)$row['created_at'] . ' UTC') ?: time()) : time();
         $device = $row && (string)$row['device'] !== '' ? (string)$row['device'] : t('Unknown device');
+        $ip = $row ? (string)$row['ip'] : '';
         $location = $row ? (string)$row['location'] : '';
 
         Response::view('@qr-login/confirm', [
@@ -273,6 +291,7 @@ final class Controller
             'username' => (string)Session::get('username', ''),
             'requester' => self::requesterName((string)($row['redirect_to'] ?? '')),
             'device' => $device,
+            'ip' => $ip,
             'location' => $location,
             'created_ts' => $createdTs,
             'temporary' => $row ? (bool)$row['temporary'] : false,

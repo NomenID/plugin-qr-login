@@ -457,6 +457,7 @@
 .qr-confirm__device-copy span {
     color: var(--color-text-muted, #656d76);
     font-size: var(--text-xs, 12px);
+    overflow-wrap: anywhere;
 }
 
 .qr-confirm__account {
