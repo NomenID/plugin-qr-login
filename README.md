@@ -3,7 +3,7 @@
 电脑上显示二维码，手机扫码确认后完成登录。手机端不用重新输密码，电脑端也不用装任何东西。
 
 QR Login 是独立项目，不属于 Nomen 本体，按 Apache-2.0 单独发布：
-<https://github.com/NomenID/plugin-qr-login>。
+<https://github.com/NomenID/plugin-qr-login>。需要 Nomen 1.21.0 或更新版本。
 
 ## 装着它
 
